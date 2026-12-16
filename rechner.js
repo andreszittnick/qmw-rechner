@@ -91,10 +91,28 @@
       '<input type="number" id="st" name="st" inputmode="decimal" min="1" max="45" step="1" placeholder="z. B. 42" value="' + esc(daten.steuersatz) + '"></div></div>';
   }
 
+  function karte(r, s, etikett) {
+    var anteil = Math.min(1, r.rnd / r.gnd);
+    var umfang = 2 * Math.PI * 52;
+    var maxSatz = Math.max(s.regelSatz, s.neuSatz);
+    var balken = function (name, satz, klasse) {
+      return '<div><span>' + name + '</span><i><b class="' + klasse + '" style="width:' + (satz / maxSatz * 100).toFixed(0) + '%"></b></i><em>' + zahl.format(satz) + ' %</em></div>';
+    };
+    return '<div class="vorschau"><p class="vorschau-etikett">' + etikett + '</p><div class="vorschau-oben">' +
+      '<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="' + r.rnd + ' von ' + r.gnd + ' Jahren"><circle cx="60" cy="60" r="52" fill="none" stroke="#dde1e8" stroke-width="9"/>' +
+      '<circle cx="60" cy="60" r="52" fill="none" stroke="#6fb38e" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (umfang * anteil).toFixed(1) + ' ' + umfang.toFixed(1) + '" transform="rotate(-90 60 60)"/>' +
+      '<text x="60" y="64" text-anchor="middle" font-size="13" fill="#566074">von ' + r.gnd + ' J.</text></svg>' +
+      '<div><p class="vorschau-zahl">' + r.rnd + ' Jahre</p><p class="vorschau-sub">Restnutzungsdauer (geschätzt)</p>' +
+      '<p class="marke">' + (s.lohnt ? 'Ein Gutachten könnte sich rechnen' : 'Rechnerisch kein Steuervorteil') + '</p></div></div>' +
+      '<div class="vergleich">' + balken('Regel-AfA', s.regelSatz, '') + balken('mit Gutachten', s.neuSatz, 'gruen') + '</div>' +
+      '<div class="kennzahlen"><div class="kz"><b>' + (s.lohnt ? '≈ ' : '') + eur.format(s.steuerJahr) + '</b><span>Steuerersparnis pro Jahr (Beispiel)</span></div>' +
+      '<div class="kz"><b>' + r.alter + ' Jahre</b><span>Gebäudealter</span></div>' +
+      '<div class="kz"><b>' + r.punkte + ' / 20</b><span>Modernisierungspunkte</span></div></div></div>';
+  }
+
   function gesperrt() {
-    return '<div class="sperre"><div class="sperre-inhalt" aria-hidden="true">' +
-      '<div class="ergebnis-kopf"><p class="klein">Geschätzte Restnutzungsdauer</p><p class="ergebnis-zahl">00<small>Jahre</small></p><p>Modernisiertes Baujahr (fiktiv): <b>0000</b></p></div>' +
-      '<div class="kennzahlen"><div class="kz"><b>0000</b><span>Baujahr</span></div><div class="kz"><b>00 Jahre</b><span>Gesamtnutzungsdauer</span></div><div class="kz"><b>00 Punkte</b><span>Modernisierungsgrad</span></div></div></div>' +
+    var muster = karte({ rnd: 48, gnd: 80, alter: 50, punkte: 6 }, { regelSatz: 2, neuSatz: 3, lohnt: true, steuerJahr: 1000 }, 'Ihr Ergebnis');
+    return '<div class="sperre"><div class="sperre-inhalt" aria-hidden="true">' + muster + '</div>' +
       '<p class="sperre-marke"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Ergebnis noch gesperrt</p></div>';
   }
 
@@ -102,7 +120,7 @@
     var k = TEST && !daten.kontakt.vn ? { vn: 'Test', nn: 'Person', em: 'test@example.de', ds: true } : daten.kontakt;
     var testhilfe = TEST ? '<div class="test-hinweis"><b>Testversion:</b> Die Kontaktdaten sind schon ausgefüllt, ein Klick auf „Test-Kontaktdaten abschicken“ schaltet das Ergebnis frei. Es wird nichts gesendet oder gespeichert.</div>' : '';
     return '<h2 tabindex="-1">Ihr Ergebnis ist berechnet</h2>' +
-      '<p class="hinweis">Geben Sie Name und E-Mail an, um Restnutzungsdauer, Steuerbeispiel und Rechenweg freizuschalten.</p>' + gesperrt() + testhilfe +
+      '<p class="hinweis">Geben Sie Name und E-Mail an, um Restnutzungsdauer und Steuerbeispiel freizuschalten.</p>' + gesperrt() + testhilfe +
       '<div class="raster2"><div class="feld"><label for="vn">Vorname</label><input type="text" id="vn" name="vn" autocomplete="given-name" value="' + esc(k.vn || '') + '"></div>' +
       '<div class="feld"><label for="nn">Nachname</label><input type="text" id="nn" name="nn" autocomplete="family-name" value="' + esc(k.nn || '') + '"></div>' +
       '<div class="feld"><label for="em">E-Mail</label><input type="email" id="em" name="em" autocomplete="email" value="' + esc(k.em || '') + '"></div>' +
@@ -147,25 +165,22 @@
     }
 
     var datum = new Date().toLocaleDateString('de-DE');
-    return '<div class="schritt' + (DIREKT ? '' : ' enthuellen') + '"><h2 tabindex="-1" class="sr">Ihre Auswertung</h2>' +
-      '<div class="ergebnis-kopf"><p class="klein">Geschätzte Restnutzungsdauer · Stand ' + datum + '</p>' +
-      '<p class="ergebnis-zahl">' + r.rnd + '<small>Jahre</small></p>' +
-      '<p>Modernisiertes Baujahr (fiktiv): <b>' + r.modernisiertesBaujahr + '</b></p></div>' +
-      '<div class="kennzahlen"><div class="kz"><b>' + r.baujahr + '</b><span>Baujahr (Alter ' + r.alter + ' Jahre)</span></div>' +
-      '<div class="kz"><b>' + r.gnd + ' Jahre</b><span>Gesamtnutzungsdauer</span></div>' +
-      '<div class="kz"><b>' + r.punkte + ' Punkte</b><span>Modernisierungsgrad, Stufe ' + r.stufe + '</span></div></div>' +
-      steuer +
-      '<div class="block"><h3>So wurde gerechnet</h3><div class="weg">' +
+    var kurz = RND.steuerBeispiel(r.baujahr, r.rnd, gw, st);
+    return '<div class="schritt' + (DIREKT ? '' : ' enthuellen') + '"><h2 tabindex="-1" class="sr">Ihr Ergebnis</h2>' +
+      karte(r, kurz, 'Ihr Ergebnis · Stand ' + datum) +
+      '<p class="klein-text">Unverbindliche Ersteinschätzung, keine Steuerberatung. Sie ersetzt kein Gutachten: Gegenüber dem Finanzamt zählt nur das Gutachten eines Sachverständigen.</p>' +
+      (DIREKT ? '' : '<div class="block noprint"><h3>Und jetzt?</h3><p>Ein Restnutzungsdauergutachten macht aus dieser Einschätzung einen belastbaren Nachweis. Wir melden uns bei Ihnen, wenn Sie das möchten. [PLATZHALTER: Text und Angebot mit Jan abstimmen]</p></div>') +
+      '<details class="rechenweg"><summary>So wurde gerechnet</summary><p class="hinweis">Modernisiertes Baujahr (fiktiv): <b>' + r.modernisiertesBaujahr + '</b></p>' +
+      '<div class="block"><div class="weg">' +
       zeile('Objekt', esc(labelVon(OBJEKTE, daten.objekt)) + ', ' + esc(labelVon(NUTZUNG, daten.nutzung).toLowerCase())) +
       zeile('Gesamtnutzungsdauer (GND)', r.gnd + ' Jahre') +
       zeile('Alter ' + r.stichjahr + ' − ' + r.baujahr, r.alter + ' Jahre') +
       modZeilen + zeile('<b>Summe Modernisierungspunkte</b>', '<b>' + r.punkte + '</b>').replace('<div>', '<div class="summe">') +
       zeile('Modernisierungsstufe', r.stufe) + rechnung + '</div><div class="formel">' + esc(formelText).replace(/\n/g, '<br>').replace(/ {2,}/g, function (m) { return '&nbsp;'.repeat(m.length); }) + '</div></div>' +
-      '<p class="klein-text">Diese Auswertung ist eine erste, unverbindliche Einschätzung auf Basis Ihrer Angaben und ersetzt kein Gutachten. Für eine belastbare Restnutzungsdauer, etwa gegenüber dem Finanzamt, ist ein Gutachten eines Sachverständigen nötig.</p>' +
+      steuer +
       '<p class="klein-text">Rechengrundlage: ImmoWertV 2022, Anlage 2, Tabelle 3. Punkte je Zeitraum nach ImmoWertA, Tabelle a. Gesamtnutzungsdauer fest ' + r.gnd + ' Jahre. Das Steuerbeispiel berücksichtigt keine bereits vorgenommene Abschreibung.</p>' +
-      (DIREKT ? '' : '<div class="block noprint"><h3>Und jetzt?</h3><p>Ein Restnutzungsdauergutachten macht aus dieser Einschätzung einen belastbaren Nachweis. Wir melden uns bei Ihnen, wenn Sie das möchten. [PLATZHALTER: Text und Angebot mit Jan abstimmen]</p></div>') +
-      '<div class="knoepfe noprint"><span class="links"><button type="button" class="zurueck" data-aktion="aendern">Angaben ändern</button><button type="button" class="zurueck" data-aktion="neu">Zum Start (alles leeren)</button></span>' +
-      '<button type="button" class="btn" data-aktion="pdf">Als PDF speichern' + pfeil() + '</button></div>' +
+      '<div class="knoepfe noprint"><span></span><button type="button" class="btn hell" data-aktion="pdf">Als PDF speichern' + pfeil() + '</button></div></details>' +
+      '<div class="knoepfe noprint"><span class="links"><button type="button" class="zurueck" data-aktion="aendern">Angaben ändern</button><button type="button" class="zurueck" data-aktion="neu">Zum Start (alles leeren)</button></span></div>' +
       (DIREKT ? '' : '<div class="test-hinweis noprint"><b>Testmodus:</b> Es wird nichts gesendet oder gespeichert. Kontaktdaten bleiben im Browser.</div>') + '</div>';
   }
 

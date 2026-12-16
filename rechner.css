@@ -117,12 +117,30 @@ legend { font-weight: 600; padding: 0; margin-bottom: 0.75rem; font-family: "Out
 .kz b { display: block; font-family: "Outfit", sans-serif; font-size: 1.5rem; }
 .kz span { font-size: 0.88rem; color: var(--leise); }
 
+.vorschau { border: 1px solid var(--linie); border-radius: var(--r-karte); padding: 1.25rem; margin-bottom: 2rem; background: var(--papier); }
+.vorschau-etikett { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--leise); margin-bottom: 1rem; }
+.vorschau-oben { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+.ring { width: 7.5rem; height: 7.5rem; flex: none; }
+.vorschau-zahl { font-family: "Outfit", system-ui, sans-serif; font-size: clamp(2.2rem, 1.6rem + 2vw, 3rem); font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+.vorschau-sub { color: var(--leise); margin-top: 0.35rem; }
+.marke { display: inline-block; margin-top: 0.6rem; background: rgb(111 179 142 / 0.2); border-radius: 999px; padding: 0.25rem 0.8rem; font-size: 0.88rem; font-weight: 600; }
+.vergleich { display: grid; gap: 0.5rem; margin-top: 1.25rem; font-size: 0.92rem; }
+.vergleich > div { display: grid; grid-template-columns: 6.5rem 1fr 3.5rem; align-items: center; gap: 0.75rem; }
+.vergleich i { display: block; height: 10px; background: var(--flaeche); border-radius: 99px; overflow: hidden; }
+.vergleich b { display: block; height: 100%; background: #b6bfcc; border-radius: 99px; }
+.vergleich b.gruen { background: var(--gold); }
+.vergleich em { font-style: normal; font-weight: 600; text-align: right; }
+.vorschau .kennzahlen { margin-top: 1.1rem; }
 .sperre { position: relative; margin-top: 1.5rem; }
 .sperre-inhalt { filter: blur(24px); user-select: none; pointer-events: none; opacity: 0.85; }
 .sperre-marke { position: absolute; top: 50%; left: 50%; translate: -50% -50%; display: flex; align-items: center; gap: 0.6rem; white-space: nowrap; background: var(--papier); border-radius: 999px; padding: 0.7rem 1.3rem; font-weight: 600; box-shadow: 0 18px 36px -18px rgb(22 35 59 / 0.6); }
 .sperre-marke svg { width: 1.2rem; height: 1.2rem; color: var(--gold); }
 .schritt.enthuellen { animation: none; }
-.enthuellen > * { animation: scharf 1.4s var(--ruhig) both; }
+.enthuellen > .vorschau { animation: scharf 1.4s var(--ruhig) both; }
+.sperre .vorschau { margin-bottom: 0; }
+.vorschau + .klein-text { margin-top: -0.75rem; }
+.rechenweg { margin-top: 2rem; border-top: 1px solid var(--linie); padding-top: 1.25rem; }
+.rechenweg summary { cursor: pointer; font-family: "Outfit", system-ui, sans-serif; font-size: 1.2rem; font-weight: 600; }
 @keyframes scharf { from { filter: blur(24px); opacity: 0.6; } to { filter: blur(0); opacity: 1; } }
 .block { margin-top: 2rem; }
 .block h3 { font-size: 1.35rem; margin-bottom: 0.75rem; }
@@ -147,10 +165,10 @@ legend { font-weight: 600; padding: 0; margin-bottom: 0.75rem; font-family: "Out
   .ergebnis-kopf { background: #fff; color: var(--marine); border: 2px solid var(--marine); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .ergebnis-kopf .klein { color: var(--leise); }
   .ergebnis-zahl small { color: var(--marine); }
-  .schritt, .enthuellen > * { animation: none; }
+  .schritt, .enthuellen > .vorschau { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .schritt, .enthuellen > * { animation: none; }
+  .schritt, .enthuellen > .vorschau { animation: none; }
   .balken > span, .opt span, .btn, .btn .pfeil { transition: none; }
 }
