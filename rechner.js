@@ -6,6 +6,7 @@
   var JAHR = new Date().getFullYear();
   var DIREKT = root.hasAttribute('data-direkt');
   var GESAMT = DIREKT ? 4 : 5;
+  var TEST = root.hasAttribute('data-test');
 
   var OBJEKTE = [
     ['efh', 'Einfamilienhaus'],
@@ -113,7 +114,8 @@
 
   function seite5() {
     var k = daten.kontakt;
-    return vorschau() + '<h2 tabindex="-1">Ausführliche Auswertung als PDF</h2>' +
+    var testhilfe = TEST ? '<div class="test-hinweis"><b>Testversion:</b> Es wird nichts gesendet oder gespeichert. Sie müssen keine echten Daten eingeben. <button type="button" class="zurueck" data-aktion="beispiel">Testdaten einfügen</button></div>' : '';
+    return vorschau() + '<h2 tabindex="-1">Ausführliche Auswertung als PDF</h2>' + testhilfe +
       '<p class="hinweis">Mit Rechenweg, Punkteübersicht und Abschreibungsvergleich. Dafür brauchen wir kurz Ihre Kontaktdaten.</p>' +
       '<div class="raster2"><div class="feld"><label for="vn">Vorname</label><input type="text" id="vn" name="vn" autocomplete="given-name" value="' + esc(k.vn || '') + '"></div>' +
       '<div class="feld"><label for="nn">Nachname</label><input type="text" id="nn" name="nn" autocomplete="family-name" value="' + esc(k.nn || '') + '"></div>' +
@@ -275,6 +277,13 @@
     }
     if (a === 'aendern') { schritt = 1; fehler = ''; zeige(); }
     if (a === 'pdf') window.print();
+    if (a === 'beispiel') {
+      root.querySelector('#vn').value = 'Test';
+      root.querySelector('#nn').value = 'Person';
+      root.querySelector('#em').value = 'test@example.de';
+      root.querySelector('[name=ds]').checked = true;
+      root.querySelector('#fehler').textContent = '';
+    }
   });
 
   zeige(false);
