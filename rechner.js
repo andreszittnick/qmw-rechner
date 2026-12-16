@@ -113,8 +113,8 @@
   }
 
   function seite5() {
-    var k = daten.kontakt;
-    var testhilfe = TEST ? '<div class="test-hinweis"><b>Testversion:</b> Es wird nichts gesendet oder gespeichert. Sie müssen keine echten Daten eingeben. <button type="button" class="zurueck" data-aktion="beispiel">Testdaten einfügen</button></div>' : '';
+    var k = TEST && !daten.kontakt.vn ? { vn: 'Test', nn: 'Person', em: 'test@example.de', ds: true } : daten.kontakt;
+    var testhilfe = TEST ? '<div class="test-hinweis"><b>Testversion:</b> Die Testangaben sind schon ausgefüllt, ein Klick auf „Testergebnis anzeigen“ genügt. Es wird nichts gesendet oder gespeichert.</div>' : '';
     return vorschau() + '<h2 tabindex="-1">Ausführliche Auswertung als PDF</h2>' + testhilfe +
       '<p class="hinweis">Mit Rechenweg, Punkteübersicht und Abschreibungsvergleich. Dafür brauchen wir kurz Ihre Kontaktdaten.</p>' +
       '<div class="raster2"><div class="feld"><label for="vn">Vorname</label><input type="text" id="vn" name="vn" autocomplete="given-name" value="' + esc(k.vn || '') + '"></div>' +
@@ -226,7 +226,7 @@
 
   function zeige(fokus) {
     var inhalt = { 1: seite1, 2: seite2, 3: seite3, 4: seite4, 5: seite5 }[schritt]();
-    var weiter = schritt === 5 ? 'Auswertung anfordern' : schritt === GESAMT ? 'Ergebnis anzeigen' : 'Weiter';
+    var weiter = schritt === 5 ? (TEST ? 'Testergebnis anzeigen' : 'Auswertung anfordern') : schritt === GESAMT ? 'Ergebnis anzeigen' : 'Weiter';
     root.innerHTML = kopf() + '<form class="schritt" novalidate>' + inhalt + knoepfe(weiter) + '</form>';
     if (fokus !== false) {
       var h = root.querySelector('h2');
@@ -277,13 +277,6 @@
     }
     if (a === 'aendern') { schritt = 1; fehler = ''; zeige(); }
     if (a === 'pdf') window.print();
-    if (a === 'beispiel') {
-      root.querySelector('#vn').value = 'Test';
-      root.querySelector('#nn').value = 'Person';
-      root.querySelector('#em').value = 'test@example.de';
-      root.querySelector('[name=ds]').checked = true;
-      root.querySelector('#fehler').textContent = '';
-    }
   });
 
   zeige(false);
