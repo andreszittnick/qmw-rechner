@@ -236,8 +236,29 @@
     }
   }
 
+  function langfassung() {
+    var r = RND.berechne({ baujahr: daten.baujahr, stichjahr: JAHR, mod: daten.mod });
+    var teil = root.querySelector('.rechenweg').cloneNode(true);
+    teil.querySelectorAll('summary, .knoepfe, .hinweis').forEach(function (el) { el.remove(); });
+    var steuer = teil.querySelector('.steuer');
+    var steuerHtml = '';
+    if (steuer) {
+      var block = steuer.closest('.block');
+      steuerHtml = block.outerHTML;
+      block.remove();
+    }
+    return '<div class="lang-kopf"><h2>Ausführliche Auswertung</h2><button type="button" class="zurueck" data-aktion="zu">Schließen</button></div>' +
+      '<div class="ergebnis-kopf"><p class="klein">Geschätzte Restnutzungsdauer</p><p class="ergebnis-zahl">' + r.rnd + '<small>Jahre</small></p><p>Modernisiertes Baujahr (fiktiv): <b>' + r.modernisiertesBaujahr + '</b></p></div>' +
+      '<div class="kennzahlen"><div class="kz"><b>' + r.baujahr + '</b><span>Baujahr (Alter ' + r.alter + ' Jahre)</span></div><div class="kz"><b>' + r.gnd + ' Jahre</b><span>Gesamtnutzungsdauer</span></div><div class="kz"><b>' + r.punkte + ' Punkte</b><span>Modernisierungsgrad, Stufe ' + r.stufe + '</span></div></div>' +
+      steuerHtml + '<div class="block"><h3>So wurde gerechnet</h3></div>' + teil.innerHTML +
+      '<div class="knoepfe"><span></span><button type="button" class="btn hell" data-aktion="zu">Schließen' + pfeil() + '</button></div>';
+  }
+
   function zeigeErgebnis() {
     root.innerHTML = ergebnis();
+    if (TEST) {
+      root.querySelector('.rechenweg').insertAdjacentHTML('afterend', '<button type="button" class="btn-lang noprint" data-aktion="lang"><span>Nur im Test</span>Ausführliche Auswertung ansehen</button><dialog class="lang noprint" aria-label="Ausführliche Auswertung"></dialog>');
+    }
     var h = root.querySelector('h2');
     if (h) h.focus({ preventScroll: true });
     root.scrollIntoView({ block: 'start' });
@@ -279,6 +300,13 @@
     }
     if (a === 'aendern') { schritt = 1; fehler = ''; zeige(); }
     if (a === 'pdf') window.print();
+    if (a === 'lang') {
+      var dialog = root.querySelector('dialog.lang');
+      dialog.innerHTML = langfassung();
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    }
+    if (a === 'zu') root.querySelector('dialog.lang').close();
   });
 
   zeige(false);
