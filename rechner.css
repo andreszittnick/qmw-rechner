@@ -157,14 +157,6 @@ legend { font-weight: 600; padding: 0; margin-bottom: 0.75rem; font-family: "Out
 
 .fuss { padding: 2rem 0 3rem; color: var(--leise); font-size: 0.9rem; }
 
-.btn-lang { display: block; width: 100%; margin-top: 1.75rem; padding: 1.15rem 1rem; font: 600 1.2rem/1.3 "Outfit", system-ui, sans-serif; color: #fff; background: var(--marine); border: 3px solid var(--gold); border-radius: var(--r-karte); cursor: pointer; box-shadow: 0 0 0 6px rgb(111 179 142 / 0.25); transition: background-color 0.3s; }
-.btn-lang:hover { background: var(--marine-hell); }
-.btn-lang span { display: block; font: 700 0.75rem/1.6 "Figtree", system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
-dialog.lang { width: min(52rem, 100% - 1rem); max-height: 92vh; overflow: auto; border: 0; border-radius: var(--r-huelle); padding: clamp(1rem, 3vw, 2rem); color: var(--marine); box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.5); }
-dialog.lang::backdrop { background: rgb(22 35 59 / 0.7); }
-.lang-kopf { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
-.lang-kopf h2 { font-size: 1.6rem; }
-
 @media print {
   body { background: #fff; }
   .kopf, .hero, .fuss, .knoepfe, .fortschritt, .test-hinweis, .noprint { display: none !important; }
