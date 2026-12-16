@@ -46,7 +46,7 @@
 
   function kopf() {
     var p = Math.round((schritt - 1) / GESAMT * 100);
-    return '<div class="fortschritt"><div class="fortschritt-kopf"><span>Schritt ' + schritt + ' von ' + GESAMT + '</span><span>' + ['Objekt', 'Baujahr', 'Modernisierung', 'Steuer (freiwillig)', 'Auswertung'][schritt - 1] + '</span></div>' +
+    return '<div class="fortschritt"><div class="fortschritt-kopf"><span>Schritt ' + schritt + ' von ' + GESAMT + '</span><span>' + ['Objekt', 'Baujahr', 'Modernisierung', 'Steuer', 'Auswertung'][schritt - 1] + '</span></div>' +
       '<div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><span style="width:' + Math.max(p, 6) + '%"></span></div></div>';
   }
 
@@ -60,7 +60,8 @@
   function seite1() {
     return '<h2 tabindex="-1">Um welches Objekt geht es?</h2>' +
       '<fieldset><legend>Objektart</legend>' + optionen('objekt', OBJEKTE, daten.objekt) + '</fieldset>' +
-      '<fieldset><legend>Wie wird sie genutzt?</legend>' + optionen('nutzung', NUTZUNG, daten.nutzung) + '</fieldset>';
+      '<fieldset><legend>Wie wird sie genutzt?</legend>' + optionen('nutzung', NUTZUNG, daten.nutzung) + '</fieldset>' +
+      (DIREKT ? '' : '<p class="hinweis">Am Ende schalten Sie Ihr Ergebnis mit Name und E-Mail frei.</p>');
   }
 
   function seite2() {
@@ -83,40 +84,25 @@
 
   function seite4() {
     return '<h2 tabindex="-1">Wie hoch ist der Gebäudewert?</h2>' +
-      '<p class="hinweis">Freiwillig. Mit diesen Angaben zeigen wir ein Rechenbeispiel zur Abschreibung (§ 7 Abs. 4 EStG). Sie können den Schritt überspringen.</p>' +
+      '<p class="hinweis">Beide Angaben brauchen wir für das Rechenbeispiel zur Abschreibung (§ 7 Abs. 4 EStG). Ein Schätzwert genügt.</p>' +
       '<div class="raster2"><div class="feld"><label for="gw">Gebäudeanteil in € <span class="zusatz">(ohne Grundstück)</span></label>' +
-      '<input type="number" id="gw" name="gw" inputmode="numeric" min="0" step="1000" placeholder="z. B. 300000" value="' + esc(daten.gebaeudewert) + '"></div>' +
+      '<input type="number" id="gw" name="gw" inputmode="numeric" min="1" step="1000" placeholder="z. B. 300000" value="' + esc(daten.gebaeudewert) + '"></div>' +
       '<div class="feld"><label for="st">Ihr Grenzsteuersatz in %</label>' +
-      '<input type="number" id="st" name="st" inputmode="decimal" min="0" max="45" step="1" placeholder="z. B. 42" value="' + esc(daten.steuersatz) + '"></div></div>';
+      '<input type="number" id="st" name="st" inputmode="decimal" min="1" max="45" step="1" placeholder="z. B. 42" value="' + esc(daten.steuersatz) + '"></div></div>';
   }
 
-  function vorschau() {
-    var r = RND.berechne({ baujahr: daten.baujahr, stichjahr: JAHR, mod: daten.mod });
-    var gw = Number(daten.gebaeudewert), st = Number(daten.steuersatz);
-    var s = RND.steuerBeispiel(r.baujahr, r.rnd, gw, st);
-    var anteil = Math.min(1, r.rnd / r.gnd);
-    var umfang = 2 * Math.PI * 52;
-    var maxSatz = Math.max(s.regelSatz, s.neuSatz);
-    var dritte = gw > 0 && st > 0 && s.lohnt
-      ? '<b>≈ ' + eur.format(s.steuerJahr) + '</b><span>Steuerersparnis pro Jahr (Beispiel)</span>'
-      : '<b>Stufe ' + r.stufe + '</b><span>Modernisierungsstufe</span>';
-    return '<div class="vorschau"><p class="vorschau-etikett">Ihr Vorschauwert</p><div class="vorschau-oben">' +
-      '<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="' + r.rnd + ' von ' + r.gnd + ' Jahren"><circle cx="60" cy="60" r="52" fill="none" stroke="#dde1e8" stroke-width="9"/>' +
-      '<circle cx="60" cy="60" r="52" fill="none" stroke="#6fb38e" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (umfang * anteil).toFixed(1) + ' ' + umfang.toFixed(1) + '" transform="rotate(-90 60 60)"/>' +
-      '<text x="60" y="64" text-anchor="middle" font-size="13" fill="#566074">von ' + r.gnd + ' J.</text></svg>' +
-      '<div><p class="vorschau-zahl">' + r.rnd + ' Jahre</p><p class="vorschau-sub">Restnutzungsdauer (geschätzt)</p>' +
-      (s.lohnt ? '<p class="marke">Ein Gutachten könnte sich rechnen</p>' : '') + '</div></div>' +
-      '<div class="vergleich"><div><span>Regel-AfA</span><i><b style="width:' + (s.regelSatz / maxSatz * 100).toFixed(0) + '%"></b></i><em>' + zahl.format(s.regelSatz) + ' %</em></div>' +
-      '<div><span>mit Gutachten</span><i><b class="gruen" style="width:' + (s.neuSatz / maxSatz * 100).toFixed(0) + '%"></b></i><em>' + zahl.format(s.neuSatz) + ' %</em></div></div>' +
-      '<div class="kennzahlen"><div class="kz"><b>' + r.alter + ' Jahre</b><span>Gebäudealter</span></div>' +
-      '<div class="kz"><b>' + r.punkte + ' / 20</b><span>Modernisierungspunkte</span></div><div class="kz">' + dritte + '</div></div></div>';
+  function gesperrt() {
+    return '<div class="sperre"><div class="sperre-inhalt" aria-hidden="true">' +
+      '<div class="ergebnis-kopf"><p class="klein">Geschätzte Restnutzungsdauer</p><p class="ergebnis-zahl">00<small>Jahre</small></p><p>Modernisiertes Baujahr (fiktiv): <b>0000</b></p></div>' +
+      '<div class="kennzahlen"><div class="kz"><b>0000</b><span>Baujahr</span></div><div class="kz"><b>00 Jahre</b><span>Gesamtnutzungsdauer</span></div><div class="kz"><b>00 Punkte</b><span>Modernisierungsgrad</span></div></div></div>' +
+      '<p class="sperre-marke"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Ergebnis noch gesperrt</p></div>';
   }
 
   function seite5() {
     var k = TEST && !daten.kontakt.vn ? { vn: 'Test', nn: 'Person', em: 'test@example.de', ds: true } : daten.kontakt;
-    var testhilfe = TEST ? '<div class="test-hinweis"><b>Testversion:</b> Die Testangaben sind schon ausgefüllt, ein Klick auf „Testergebnis anzeigen“ genügt. Es wird nichts gesendet oder gespeichert.</div>' : '';
-    return vorschau() + '<h2 tabindex="-1">Ausführliche Auswertung als PDF</h2>' + testhilfe +
-      '<p class="hinweis">Mit Rechenweg, Punkteübersicht und Abschreibungsvergleich. Dafür brauchen wir kurz Ihre Kontaktdaten.</p>' +
+    var testhilfe = TEST ? '<div class="test-hinweis"><b>Testversion:</b> Die Kontaktdaten sind schon ausgefüllt, ein Klick auf „Test-Kontaktdaten abschicken“ schaltet das Ergebnis frei. Es wird nichts gesendet oder gespeichert.</div>' : '';
+    return '<h2 tabindex="-1">Ihr Ergebnis ist berechnet</h2>' +
+      '<p class="hinweis">Geben Sie Name und E-Mail an, um Restnutzungsdauer, Steuerbeispiel und Rechenweg freizuschalten.</p>' + gesperrt() + testhilfe +
       '<div class="raster2"><div class="feld"><label for="vn">Vorname</label><input type="text" id="vn" name="vn" autocomplete="given-name" value="' + esc(k.vn || '') + '"></div>' +
       '<div class="feld"><label for="nn">Nachname</label><input type="text" id="nn" name="nn" autocomplete="family-name" value="' + esc(k.nn || '') + '"></div>' +
       '<div class="feld"><label for="em">E-Mail</label><input type="email" id="em" name="em" autocomplete="email" value="' + esc(k.em || '') + '"></div>' +
@@ -161,20 +147,20 @@
     }
 
     var datum = new Date().toLocaleDateString('de-DE');
-    return '<div class="schritt"><h2 tabindex="-1" class="sr">Ihre Auswertung</h2>' +
+    return '<div class="schritt' + (DIREKT ? '' : ' enthuellen') + '"><h2 tabindex="-1" class="sr">Ihre Auswertung</h2>' +
       '<div class="ergebnis-kopf"><p class="klein">Geschätzte Restnutzungsdauer · Stand ' + datum + '</p>' +
       '<p class="ergebnis-zahl">' + r.rnd + '<small>Jahre</small></p>' +
       '<p>Modernisiertes Baujahr (fiktiv): <b>' + r.modernisiertesBaujahr + '</b></p></div>' +
       '<div class="kennzahlen"><div class="kz"><b>' + r.baujahr + '</b><span>Baujahr (Alter ' + r.alter + ' Jahre)</span></div>' +
       '<div class="kz"><b>' + r.gnd + ' Jahre</b><span>Gesamtnutzungsdauer</span></div>' +
       '<div class="kz"><b>' + r.punkte + ' Punkte</b><span>Modernisierungsgrad, Stufe ' + r.stufe + '</span></div></div>' +
+      steuer +
       '<div class="block"><h3>So wurde gerechnet</h3><div class="weg">' +
       zeile('Objekt', esc(labelVon(OBJEKTE, daten.objekt)) + ', ' + esc(labelVon(NUTZUNG, daten.nutzung).toLowerCase())) +
       zeile('Gesamtnutzungsdauer (GND)', r.gnd + ' Jahre') +
       zeile('Alter ' + r.stichjahr + ' − ' + r.baujahr, r.alter + ' Jahre') +
       modZeilen + zeile('<b>Summe Modernisierungspunkte</b>', '<b>' + r.punkte + '</b>').replace('<div>', '<div class="summe">') +
       zeile('Modernisierungsstufe', r.stufe) + rechnung + '</div><div class="formel">' + esc(formelText).replace(/\n/g, '<br>').replace(/ {2,}/g, function (m) { return '&nbsp;'.repeat(m.length); }) + '</div></div>' +
-      steuer +
       '<p class="klein-text">Diese Auswertung ist eine erste, unverbindliche Einschätzung auf Basis Ihrer Angaben und ersetzt kein Gutachten. Für eine belastbare Restnutzungsdauer, etwa gegenüber dem Finanzamt, ist ein Gutachten eines Sachverständigen nötig.</p>' +
       '<p class="klein-text">Rechengrundlage: ImmoWertV 2022, Anlage 2, Tabelle 3. Punkte je Zeitraum nach ImmoWertA, Tabelle a. Gesamtnutzungsdauer fest ' + r.gnd + ' Jahre. Das Steuerbeispiel berücksichtigt keine bereits vorgenommene Abschreibung.</p>' +
       (DIREKT ? '' : '<div class="block noprint"><h3>Und jetzt?</h3><p>Ein Restnutzungsdauergutachten macht aus dieser Einschätzung einen belastbaren Nachweis. Wir melden uns bei Ihnen, wenn Sie das möchten. [PLATZHALTER: Text und Angebot mit Jan abstimmen]</p></div>') +
@@ -212,8 +198,8 @@
       if (r.fehler) return r.fehler;
     }
     if (schritt === 4) {
-      if (daten.gebaeudewert !== '' && !(Number(daten.gebaeudewert) >= 0)) return 'Bitte einen gültigen Gebäudewert eingeben.';
-      if (daten.steuersatz !== '' && !(Number(daten.steuersatz) >= 0 && Number(daten.steuersatz) <= 45)) return 'Der Steuersatz muss zwischen 0 und 45 % liegen.';
+      if (!(Number(daten.gebaeudewert) > 0)) return 'Bitte geben Sie den Gebäudeanteil in Euro an.';
+      if (!(Number(daten.steuersatz) >= 1 && Number(daten.steuersatz) <= 45)) return 'Bitte geben Sie einen Steuersatz zwischen 1 und 45 % an.';
     }
     if (schritt === 5) {
       var k = daten.kontakt;
@@ -226,7 +212,7 @@
 
   function zeige(fokus) {
     var inhalt = { 1: seite1, 2: seite2, 3: seite3, 4: seite4, 5: seite5 }[schritt]();
-    var weiter = schritt === 5 ? (TEST ? 'Testergebnis anzeigen' : 'Auswertung anfordern') : schritt === GESAMT ? 'Ergebnis anzeigen' : 'Weiter';
+    var weiter = schritt === 5 ? (TEST ? 'Test-Kontaktdaten abschicken' : 'Ergebnis freischalten') : schritt === GESAMT ? 'Ergebnis anzeigen' : 'Weiter';
     root.innerHTML = kopf() + '<form class="schritt" novalidate>' + inhalt + knoepfe(weiter) + '</form>';
     if (fokus !== false) {
       var h = root.querySelector('h2');
@@ -251,8 +237,9 @@
       var fe = root.querySelector('#fehler');
       fe.textContent = fehler;
       var feld = root.querySelector('input[type=number], input[type=text], input[type=email]');
+      if (schritt === 4) feld = root.querySelector(Number(daten.gebaeudewert) > 0 ? '#st' : '#gw');
       if (schritt === 5) feld = root.querySelector('#vn');
-      if (feld && (schritt === 2 || schritt === 5)) feld.setAttribute('aria-invalid', 'true');
+      if (feld && (schritt === 2 || schritt === 4 || schritt === 5)) feld.setAttribute('aria-invalid', 'true');
       return;
     }
     if (schritt === GESAMT) { zeigeErgebnis(); return; }
