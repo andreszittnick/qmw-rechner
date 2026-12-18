@@ -40,7 +40,7 @@
     { key: 'heizung', text: 'Heizungsanlage', punkte: [2, 2, 1, 0] },
     { key: 'fassade', text: 'Wärmedämmung der Außenwände', punkte: [4, 3, 2, 1] },
     { key: 'baeder', text: 'Bäder', punkte: [2, 1, 0, 0] },
-    { key: 'innen', text: 'Innenausbau (Decken, Böden, Treppen)', punkte: [2, 2, 2, 1] }
+    { key: 'innen', text: 'Innenausbau (z.B. Decken, Böden, Treppen)', punkte: [2, 2, 2, 1] }
   ];
   var ZEITSTUFEN = [
     { key: 'j5', text: 'bis 5 Jahre her' },
@@ -113,11 +113,44 @@
     };
   }
 
+  function bericht(d, r, s) {
+    var zahl = function (x) { return (Math.round(x * 100) / 100).toLocaleString('de-DE'); };
+    var euro = function (x) { return Math.round(x).toLocaleString('de-DE') + ' €'; };
+    var z = [
+      'Objektart: ' + d.objektText,
+      'Aktuelle Nutzung: ' + d.nutzungText,
+      'Baujahr laut Bauakte: ' + r.baujahr,
+      'Gebäudealter: ' + r.alter + ' Jahre',
+      'Gebäudeanteil: ' + euro(Number(d.gebaeudewert)),
+      'Grenzsteuersatz: ' + d.steuersatz + ' %',
+      '',
+      'Modernisierungen:'
+    ];
+    ELEMENTE.forEach(function (e) {
+      var stufe = (d.mod || {})[e.key] || 'nie';
+      var text = ZEITSTUFEN.filter(function (x) { return x.key === stufe; })[0].text;
+      z.push('- ' + e.text + ': ' + text + ' (' + elementPunkte(e, stufe) + ' P.)');
+    });
+    z.push('- Grundriss wesentlich verbessert: ' + ((d.mod || {}).grundriss === 'ja' ? 'ja (' + GRUNDRISS_PUNKTE + ' P.)' : 'nein (0 P.)'));
+    z.push('', 'Ergebnis:',
+      'Modernisierungspunkte: ' + r.punkte + ' von 20',
+      'Gesamtnutzungsdauer: ' + r.gnd + ' Jahre',
+      'Rechenart: ' + (r.nachFormel ? 'Formel ImmoWertV Anlage 2' : 'GND minus Alter'),
+      'Restnutzungsdauer: ' + r.rnd + ' Jahre (genau ' + zahl(r.rndGenau) + ')',
+      'Modernisiertes Baujahr (fiktiv): ' + r.modernisiertesBaujahr,
+      'Regel-AfA: ' + zahl(s.regelSatz) + ' %',
+      'AfA mit Gutachten: ' + zahl(s.neuSatz) + ' %',
+      'Zusätzliche Abschreibung pro Jahr: ' + euro(s.mehrAfaJahr),
+      'Steuerersparnis pro Jahr: ' + euro(s.steuerJahr),
+      'Steuerersparnis über die Restnutzungsdauer: ' + euro(s.steuerSumme));
+    return z.join('\n');
+  }
+
   var api = {
     GND_STANDARD: GND_STANDARD, ELEMENTE: ELEMENTE, ZEITSTUFEN: ZEITSTUFEN,
     koeffizienten: koeffizienten, elementPunkte: elementPunkte, modernisierungsPunkte: modernisierungsPunkte,
     stufeAusPunkten: stufeAusPunkten, berechne: berechne, regelAfa: regelAfa,
-    steuerBeispiel: steuerBeispiel
+    steuerBeispiel: steuerBeispiel, bericht: bericht
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RND = api;
