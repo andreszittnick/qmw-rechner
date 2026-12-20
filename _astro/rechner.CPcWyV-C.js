@@ -197,9 +197,9 @@
       karte(r, kurz, 'Ihr Ergebnis · Stand ' + datum) +
       '<div class="knoepfe noprint"><span class="links"><button type="button" class="zurueck" data-aktion="aendern">Angaben ändern</button><button type="button" class="zurueck" data-aktion="neu">Zum Start (alles leeren)</button></span></div>' +
       steuer +
-      '<p class="klein-text">Rechengrundlage: ImmoWertV 2022, Anlage 2, Tabelle 3. Punkte je Zeitraum nach ImmoWertA, Tabelle a. Gesamtnutzungsdauer fest ' + r.gnd + ' Jahre. Das Steuerbeispiel berücksichtigt keine bereits vorgenommene Abschreibung.</p>' +
-      '<p class="hinweis-final">' + HINWEIS + '</p>' +
+      '<aside class="wichtig"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg><div><h3>Wichtig zu wissen</h3><p>Die Ersteinschätzung ersetzt kein Gutachten und keine Steuerberatung.</p><p>Für das Finanzamt zählt nur ein Gutachten eines qualifizierten Sachverständigen.</p></div></aside>' +
       (DIREKT ? '' : terminBlock()) +
+      '<p class="fussnote">Rechengrundlage: ImmoWertV 2022, Anlage 2, Tabelle 3. Punkte je Zeitraum nach ImmoWertA, Tabelle a. Gesamtnutzungsdauer fest ' + r.gnd + ' Jahre. Das Steuerbeispiel berücksichtigt keine bereits vorgenommene Abschreibung.</p>' +
       (!TEST ? '' : '<div class="test-hinweis noprint"><b>Testmodus:</b> Es wird nichts gesendet oder gespeichert. Kontaktdaten bleiben im Browser.</div>') + '</div>';
   }
 
