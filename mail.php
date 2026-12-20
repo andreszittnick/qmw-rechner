@@ -75,7 +75,11 @@ if ($typ === 'kontakt') {
     $text = "Neue Anfrage über das Kontaktformular.\n\n{$kontakt}Leistung: $leistung\n\nNachricht:\n" . feld('nachricht', 4000) . "\n";
 } else {
     $bericht = feld('bericht', 6000);
-    $betreff = $typ === 'termin' ? "Beratungstermin angefragt: $name" : "Schnell-Check ausgefüllt: $name";
+    $partner = zeile('partner', 120);
+    $betreff = ($typ === 'termin' ? "Beratungstermin angefragt: $name" : "Schnell-Check ausgefüllt: $name") . ($partner !== '' ? " (Partner: $partner)" : '');
+    if ($partner !== '') {
+        $kontakt .= "Über Partnerseite: $partner\n";
+    }
     $einleitung = $typ === 'termin'
         ? "$name hat den Schnell-Check ausgefüllt und einen Beratungstermin angefragt."
         : "$name hat den Schnell-Check zur Restnutzungsdauer ausgefüllt.";
